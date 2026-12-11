@@ -1,6 +1,6 @@
 # Chapter 7: Trace Storage Patterns
 
-Runnable companion to chapter 7 of *Tracing Infrastructure in Action*.
+Runnable companion to chapter 7 of *Distributed Tracing Infrastructure at Scale: Billion-Span Pipelines in Real-Time*.
 
 It stands up the span-per-row store from section 7.2 (ClickHouse) and makes the
 chapter's DDL listings real: the listing 7.1 schema, the listing 7.2 hot-to-cold

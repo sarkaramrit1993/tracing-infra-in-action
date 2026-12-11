@@ -1,6 +1,6 @@
 # Chapter 5: Trace Assembly and Processing Patterns
 
-Code for Chapter 5 of *Tracing Infrastructure in Action*.
+Code for Chapter 5 of *Distributed Tracing Infrastructure at Scale: Billion-Span Pipelines in Real-Time*.
 
 A checkout service and the four services it calls (inventory, payment, fraud,
 notification) send traces down both assembly paths the chapter compares, at the

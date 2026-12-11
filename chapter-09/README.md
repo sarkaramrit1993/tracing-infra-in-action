@@ -1,6 +1,6 @@
 # Chapter 9: Trace-Driven Insights
 
-Runnable companion to chapter 9 of *Tracing Infrastructure in Action*.
+Runnable companion to chapter 9 of *Distributed Tracing Infrastructure at Scale: Billion-Span Pipelines in Real-Time*.
 
 You will run one small checkout service and watch two things the chapter teaches:
 

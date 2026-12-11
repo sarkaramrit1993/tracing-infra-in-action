@@ -1,6 +1,7 @@
-# Tracing Infrastructure in Action: Companion Code
+# Distributed Tracing Infrastructure at Scale: Companion Code
 
-Runnable code for the book *Tracing Infrastructure in Action* (Manning). Each directory is a
+Runnable code for the book *Distributed Tracing Infrastructure at Scale:
+Billion-Span Pipelines in Real-Time* (Manning). Each directory is a
 self-contained stack for one chapter, with its own `README.md` and a
 "verify it works" walkthrough.
 

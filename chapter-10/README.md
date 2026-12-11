@@ -1,6 +1,6 @@
 # Chapter 10: Extracting Metrics from Traces
 
-Runnable companion to chapter 10 of *Tracing Infrastructure in Action*. You run one
+Runnable companion to chapter 10 of *Distributed Tracing Infrastructure at Scale: Billion-Span Pipelines in Real-Time*. You run one
 small checkout service, send it a known number of requests, and see two things the
 chapter teaches:
 

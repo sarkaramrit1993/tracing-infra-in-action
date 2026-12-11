@@ -1,6 +1,6 @@
 # Chapter 8: Query Patterns and Performance
 
-Runnable companion to chapter 8 of *Tracing Infrastructure in Action*.
+Runnable companion to chapter 8 of *Distributed Tracing Infrastructure at Scale: Billion-Span Pipelines in Real-Time*.
 
 Chapter 7 built the store. This one asks whether its answers are true. You will
 see the chapter's main claim with your own eyes: the same bytes on disk give a
