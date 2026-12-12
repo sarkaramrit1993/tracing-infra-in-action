@@ -1,6 +1,6 @@
 # Chapter 3: Kubernetes Walkthrough
 
-Companion Kubernetes deployment for *Distributed Tracing Infrastructure at Scale: Billion-Span Pipelines in Real-Time* (Manning, 2026) by Amrit Sarkar.
+Companion Kubernetes deployment for [*Distributed Tracing Infrastructure at Scale: Billion-Span Pipelines in Real-Time*](https://www.manning.com/books/distributed-tracing-infrastructure-at-scale?utm_source=sarkar&utm_medium=affiliate&utm_campaign=book_sarkar3&a_aid=sarkar&a_bid=d32077e9&chan=mm_email&utm_campaign=61639187-book_sarkar3&utm_source=signature) (Manning, 2026) by Amrit Sarkar.
 
 The docker-compose stacks in the [main README](../README.md) are enough to run every collector example. This guide covers the Kubernetes path: a self-contained, single-command cluster that mirrors the production agent/gateway topology end to end.
 

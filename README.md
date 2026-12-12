@@ -1,20 +1,19 @@
 # Distributed Tracing Infrastructure at Scale: Companion Code
 
-Runnable code for the book *Distributed Tracing Infrastructure at Scale:
-Billion-Span Pipelines in Real-Time* (Manning). Each directory is a
-self-contained stack for one chapter, with its own `README.md` and a
-"verify it works" walkthrough.
+Runnable code for the book [*Distributed Tracing Infrastructure at Scale: Billion-Span Pipelines in Real-Time*](https://www.manning.com/books/distributed-tracing-infrastructure-at-scale?utm_source=sarkar&utm_medium=affiliate&utm_campaign=book_sarkar3&a_aid=sarkar&a_bid=d32077e9&chan=mm_email&utm_campaign=61639187-book_sarkar3&utm_source=signature) (Manning). Each folder is one
+chapter you can start on its own, with its own `README.md` and a "verify it
+works" walkthrough.
 
-| Directory | Chapter | Stack |
-|-----------|---------|-------|
-| `chapter-02/` | Instrumenting a service | Flask + OpenTelemetry SDK + Collector + Jaeger (docker-compose) |
-| `chapter-03/` | Collection tiers | Three-tier collection, agent/gateway/consumer Collector configs, Kubernetes manifests, benchmarks |
-| `chapter-04/` | Ingestion and buffering | OpenTelemetry gateway + 3-broker Kafka (KRaft) + Jaeger, partitioning benchmarks |
-| `chapter-05/` | Trace assembly | Kafka + Flink assembly job + ClickHouse + Jaeger, query-time vs stream-time benchmarks |
-| `chapter-07/` | Trace storage | ClickHouse wide-table store + Kafka + Grafana Tempo, both archetypes fed by one Collector and both backed by SeaweedFS object storage; compression, tiering and tenant-isolation exercises and benchmarks |
-| `chapter-08/` | Query patterns | ClickHouse alone, with a generated sampled population and the ground truth behind it, so an unbiased query can be graded and not just compared; unbiased-aggregate and pre-aggregation exercises |
-| `chapter-09/` | Trace-driven insights | Collector running span metrics twice, once before the tail sampler and once after, feeding Prometheus, ClickHouse and Loki off one pipeline; divergence, error-fingerprint and three-signal-correlation exercises |
-| `chapter-10/` | Extracting metrics from traces | Edge Collector deriving span metrics before a sampler tier, three sampling policies read side by side, a Flink window job, a ClickHouse view and query, and a cardinality override; counted against a workload whose size and error count are known |
+| Folder | Chapter | What runs | What you'll do |
+|--------|---------|-----------|----------------|
+| `chapter-02/` | Instrumenting a service | A small Flask app, the OpenTelemetry SDK, a Collector, Jaeger | Send your first traces and look at them in Jaeger |
+| `chapter-03/` | Collection tiers | Agent, gateway and consumer Collectors, Kubernetes manifests | Route every span of a trace to the same gateway, then push the tiers with traffic spikes, backpressure and a failed gateway |
+| `chapter-04/` | Ingestion and buffering | A Collector gateway, a 3-broker Kafka cluster, Jaeger | Buffer traces in Kafka, stop a broker, and check the traces still arrive |
+| `chapter-05/` | Trace assembly | Kafka, a Flink job, ClickHouse, Jaeger | Rebuild whole traces from loose spans, once when you query and once as they stream in, and compare |
+| `chapter-07/` | Trace storage | ClickHouse, Grafana Tempo, Kafka, SeaweedFS | Store the same traces two ways side by side, then try compression, moving old data to cheap storage, and keeping tenants apart |
+| `chapter-08/` | Query patterns | ClickHouse | Sample ten million generated requests and see which query still gets the true count |
+| `chapter-09/` | Trace-driven insights | A Collector, Prometheus, ClickHouse, Loki | Count errors before and after sampling and watch the rates drift, group similar errors, and move between a trace, its logs and its metrics |
+| `chapter-10/` | Extracting metrics from traces | Collectors, a Flink job, ClickHouse | Count a known number of requests in four places to see which counts are right, and watch one extra label multiply your metric series |
 
 ## Running a chapter
 

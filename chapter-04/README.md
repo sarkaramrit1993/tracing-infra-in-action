@@ -1,6 +1,6 @@
 # Chapter 4: Ingestion and Buffering at Scale
 
-Code and exploration exercises for Chapter 4 of *Distributed Tracing Infrastructure at Scale: Billion-Span Pipelines in Real-Time*.
+Code and exploration exercises for Chapter 4 of [*Distributed Tracing Infrastructure at Scale: Billion-Span Pipelines in Real-Time*](https://www.manning.com/books/distributed-tracing-infrastructure-at-scale?utm_source=sarkar&utm_medium=affiliate&utm_campaign=book_sarkar3&a_aid=sarkar&a_bid=d32077e9&chan=mm_email&utm_campaign=61639187-book_sarkar3&utm_source=signature).
 
 ## Prerequisites
 

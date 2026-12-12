@@ -1,6 +1,6 @@
 # Chapter 2: OpenTelemetry and Trace Fundamentals
 
-Companion code for Chapter 2 of *Distributed Tracing Infrastructure at Scale: Billion-Span Pipelines in Real-Time*.
+Companion code for Chapter 2 of [*Distributed Tracing Infrastructure at Scale: Billion-Span Pipelines in Real-Time*](https://www.manning.com/books/distributed-tracing-infrastructure-at-scale?utm_source=sarkar&utm_medium=affiliate&utm_campaign=book_sarkar3&a_aid=sarkar&a_bid=d32077e9&chan=mm_email&utm_campaign=61639187-book_sarkar3&utm_source=signature).
 
 This environment demonstrates:
 - OpenTelemetry's three-layer architecture (SDK → Collector → Backend)
