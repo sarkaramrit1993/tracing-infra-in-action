@@ -13,7 +13,7 @@ works" walkthrough.
 | `chapter-07/` | Trace storage | ClickHouse, Grafana Tempo, Kafka, SeaweedFS | Store the same traces two ways side by side, then try compression, moving old data to cheap storage, and keeping tenants apart |
 | `chapter-08/` | Query patterns | ClickHouse | Sample ten million generated requests and see which query still gets the true count |
 | `chapter-09/` | Trace-driven insights | A Collector, Prometheus, ClickHouse, Loki | Count errors before and after sampling and watch the rates drift, group similar errors, and move between a trace, its logs and its metrics |
-| `chapter-10/` | Extracting metrics from traces | Collectors, a Flink job, ClickHouse | Count a known number of requests in four places to see which counts are right, and watch one extra label multiply your metric series |
+| `chapter-10/` | Extracting metrics from traces | Collectors, a Flink job, ClickHouse | Turn spans into request and error counts, and see why you count before sampling, not after |
 
 ## Running a chapter
 
