@@ -518,7 +518,7 @@ def test_compose_parses_and_pins_one_tag_per_image():
     assert set(services) == {
         "checkout-service", "otel-collector", "kafka", "kafka-init",
         "clickhouse", "consumer-clickhouse", "prometheus", "loki",
-        "stand-in-model", "agent"}, \
+        "stand-in-model", "policy-agent", "agent"}, \
         f"the service set moved: {sorted(services)}"
     tags_by_repo = {}
     for name, svc in services.items():

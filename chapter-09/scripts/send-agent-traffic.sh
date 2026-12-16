@@ -42,7 +42,9 @@ traces_settled() {
 }
 poll "waiting for the runs to reach ClickHouse" 120 traces_settled
 
-CLIENT_SPANS="service_name = 'support-agent' AND NOT startsWith(span_name, 'invoke_agent') AND NOT startsWith(span_name, 'execute_tool') AND NOT startsWith(span_name, 'retrieval')"
+# The hand-off to policy-agent is the one invoke_agent span that is a client
+# call: the agent's own root and its in-process triage step are internal.
+CLIENT_SPANS="service_name = 'support-agent' AND span_name NOT IN ('invoke_agent support-agent', 'invoke_agent triage-agent') AND NOT startsWith(span_name, 'execute_tool') AND NOT startsWith(span_name, 'retrieval')"
 WANT_ALL=$(stored_spans "$IDS" "$CLIENT_SPANS")
 WANT_FAILED=$(stored_spans "$IDS" "$CLIENT_SPANS AND status_code = 'STATUS_CODE_ERROR'")
 

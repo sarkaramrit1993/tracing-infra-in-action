@@ -130,6 +130,29 @@ services:
       otel-collector:
         condition: service_started
 
+  # A second agent the support agent hands one question to over HTTP, so the
+  # hand-off crosses a process boundary and the service graph can pair it.
+  policy-agent:
+    build: ../chapter-02/agent
+    image: tracing-in-action-agent:ch02
+    profiles: ["agent"]
+    networks: [ch9]
+    command: ["python", "policy_agent.py"]
+    environment:
+      OTEL_SERVICE_NAME: policy-agent
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      OTEL_BSP_SCHEDULE_DELAY: "200"
+      OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT: no_content
+      STAND_IN_URL: http://stand-in-model:8000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    depends_on:
+      stand-in-model:
+        condition: service_healthy
+
   agent:
     build: ../chapter-02/agent
     image: tracing-in-action-agent:ch02
@@ -145,10 +168,14 @@ services:
       AGENT_PROMPT_SIZE: 1k
       STAND_IN_URL: http://stand-in-model:8000
       CHECKOUT_URL: http://checkout-service:8080
+      AGENT_HANDOFF: "1"
+      POLICY_AGENT_URL: http://policy-agent:8001
     depends_on:
       stand-in-model:
         condition: service_healthy
       checkout-service:
+        condition: service_healthy
+      policy-agent:
         condition: service_healthy
 
   # --- OTel Collector: OTLP in; metrics before AND after the sampler; Kafka
