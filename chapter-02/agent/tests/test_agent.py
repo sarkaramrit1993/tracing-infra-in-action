@@ -241,3 +241,95 @@ def test_refund_span_is_a_server_span_in_the_callers_trace(servers, monkeypatch)
     assert failed.status.status_code.name == "ERROR"
     assert failed.attributes["http.response.status_code"] == 503
     assert ok.status.status_code.name == "UNSET"
+
+
+class PolicyAgent(BaseHTTPRequestHandler):
+    traceparents = []
+
+    def do_POST(self):
+        PolicyAgent.traceparents.append(self.headers.get("traceparent"))
+        self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        data = b'{"answer":"eligible"}'
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def log_message(self, *args):
+        pass
+
+
+def test_handoff_is_off_by_default():
+    assert agent.settings_from_env({})["handoff"] is False
+
+
+def test_handoff_switch_adds_one_in_process_and_one_remote_hand_off(servers, monkeypatch):
+    stand_in_url, checkout_url = servers
+    policy, policy_url = _serve(PolicyAgent)
+    PolicyAgent.traceparents.clear()
+    monkeypatch.setenv("OTEL_SEMCONV_STABILITY_OPT_IN", "gen_ai_latest_experimental")
+    settings = agent.settings_from_env(
+        {
+            "AGENT_PROMPT_SIZE": "1k",
+            "AGENT_HANDOFF": "1",
+            "STAND_IN_URL": stand_in_url,
+            "CHECKOUT_URL": checkout_url,
+            "POLICY_AGENT_URL": policy_url,
+        }
+    )
+    exporter = InMemorySpanExporter()
+    tracer_provider, _ = agent.build_providers(exporter)
+    agent.run_once(settings, tracer_provider)
+    tracer_provider.force_flush()
+    policy.shutdown()
+    spans = exporter.get_finished_spans()
+    by_name = {s.name: s for s in spans}
+    root = by_name["invoke_agent support-agent"]
+    triage = by_name["invoke_agent triage-agent"]
+    remote = by_name["invoke_agent policy-agent"]
+    assert triage.kind == SpanKind.INTERNAL and triage.parent.span_id == root.context.span_id
+    assert remote.kind == SpanKind.CLIENT and remote.parent.span_id == root.context.span_id
+    assert remote.attributes["gen_ai.agent.name"] == "policy-agent"
+    assert remote.attributes["gen_ai.operation.name"] == "invoke_agent"
+    post = next(s for s in spans if s.parent is not None and s.parent.span_id == remote.context.span_id)
+    assert post.kind == SpanKind.CLIENT
+    assert [t.split("-")[1:3] for t in PolicyAgent.traceparents] == [
+        [f"{post.context.trace_id:032x}", f"{post.context.span_id:016x}"]
+    ]
+    operations = Counter(s.attributes.get("gen_ai.operation.name", "http") for s in spans)
+    assert operations == {"invoke_agent": 3, "chat": 5, "execute_tool": 2, "retrieval": 1, "http": 4}
+
+
+class BrokenPolicyAgent(BaseHTTPRequestHandler):
+    def do_POST(self):
+        self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        self.send_response(500)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def log_message(self, *args):
+        pass
+
+
+def test_failed_hand_off_records_error_type(servers, monkeypatch):
+    stand_in_url, checkout_url = servers
+    policy, policy_url = _serve(BrokenPolicyAgent)
+    monkeypatch.setenv("OTEL_SEMCONV_STABILITY_OPT_IN", "gen_ai_latest_experimental")
+    settings = agent.settings_from_env(
+        {
+            "AGENT_PROMPT_SIZE": "1k",
+            "AGENT_HANDOFF": "1",
+            "STAND_IN_URL": stand_in_url,
+            "CHECKOUT_URL": checkout_url,
+            "POLICY_AGENT_URL": policy_url,
+        }
+    )
+    exporter = InMemorySpanExporter()
+    tracer_provider, _ = agent.build_providers(exporter)
+    with pytest.raises(Exception):
+        agent.run_once(settings, tracer_provider)
+    tracer_provider.force_flush()
+    policy.shutdown()
+
+    remote = next(s for s in exporter.get_finished_spans() if s.name == "invoke_agent policy-agent")
+    assert remote.attributes["error.type"] == "HTTPError"

@@ -3,6 +3,7 @@ import os
 import sys
 import time
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import requests
 from openai import OpenAI
@@ -22,6 +23,8 @@ from opentelemetry.util.genai.utils import gen_ai_json_dumps, should_capture_con
 
 FIXTURES = Path(__file__).parent / "fixtures"
 AGENT_NAME = "support-agent"
+TRIAGE_AGENT = "triage-agent"
+POLICY_AGENT = "policy-agent"
 MODEL = "stand-in-1"
 QUESTION = "Order ORD-1042 arrived damaged. Can I get my money back?"
 SIZES = ("1k", "8k", "32k")
@@ -88,6 +91,8 @@ def settings_from_env(env=None):
         "capture": env.get("OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT", "no_content"),
         "stand_in_url": env.get("STAND_IN_URL", "http://stand-in-model:8000"),
         "checkout_url": env.get("CHECKOUT_URL", "http://checkout-service:8080"),
+        "handoff": env.get("AGENT_HANDOFF", "") == "1",
+        "policy_agent_url": env.get("POLICY_AGENT_URL", "http://policy-agent:8001"),
     }
 
 
@@ -154,6 +159,35 @@ class AgentRunFailed(Exception):
         self.trace_id = trace_id
 
 
+def hand_off(client, handler, tracer, settings):
+    with handler.invoke_local_agent(request_model=MODEL, agent_name=TRIAGE_AGENT):
+        client.chat.completions.create(
+            model=MODEL,
+            messages=[{"role": "user", "content": QUESTION}],
+            extra_headers={"X-Run-Mode": settings["mode"], "X-Model-Calls": "1"},
+        )
+    url = urlsplit(settings["policy_agent_url"])
+    attributes = {
+        "gen_ai.operation.name": "invoke_agent",
+        # Required by the conventions; it names the telemetry format, not the agent at the far end.
+        "gen_ai.provider.name": "openai",
+        "gen_ai.agent.name": POLICY_AGENT,
+        "server.address": url.hostname,
+        "server.port": url.port,
+    }
+    with tracer.start_as_current_span(f"invoke_agent {POLICY_AGENT}", kind=SpanKind.CLIENT, attributes=attributes) as span:
+        try:
+            requests.post(
+                f"{settings['policy_agent_url']}/invoke",
+                json={"question": QUESTION},
+                headers={"X-Run-Mode": settings["mode"]},
+                timeout=30,
+            ).raise_for_status()
+        except Exception as err:
+            span.set_attribute("error.type", type(err).__qualname__)
+            raise
+
+
 def run_agent(client, handler, tracer, settings):
     messages = [
         {"role": "system", "content": _text(f"system_prompt_{settings['size']}.txt")},
@@ -161,6 +195,8 @@ def run_agent(client, handler, tracer, settings):
     ]
     with handler.invoke_local_agent(request_model=MODEL, agent_name=AGENT_NAME):
         trace_id = format(trace.get_current_span().get_span_context().trace_id, "032x")
+        if settings["handoff"]:
+            hand_off(client, handler, tracer, settings)
         while True:
             answering = sum(1 for m in messages if m.get("role") == "assistant") == settings["model_calls"] - 1
             response = client.chat.completions.create(
