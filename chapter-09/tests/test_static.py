@@ -197,6 +197,7 @@ def test_listing_9_1_connectors_sit_before_the_sampler():
             "dimensions: - name: http.route",
             "exemplars: enabled: true",
             "service_graph: store: ttl: 2s max_items: 1000",
+            "virtual_node_peer_attributes: [peer.service, db.name, db.system, server.address]",
             "forward: {}",
             "traces/in: receivers: [otlp] processors: [memory_limiter] "
             "exporters: [span_metrics/pre, service_graph, forward]",

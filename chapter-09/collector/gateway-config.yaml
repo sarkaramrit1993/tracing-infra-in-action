@@ -141,6 +141,10 @@ connectors:
     store:
       ttl: 2s
       max_items: 1000
+    # A client span with no server half lands on a virtual node named by the
+    # first of these it carries. The default list stops at db.system, so a model
+    # call, which sets only server.address, would land on "unknown".
+    virtual_node_peer_attributes: [peer.service, db.name, db.system, server.address]
 
   # Hands the full span stream from traces/in to traces/sampled unchanged.
   forward: {}

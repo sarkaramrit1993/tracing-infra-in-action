@@ -232,7 +232,8 @@ waiting for the service graph to reach Prometheus... ok
 support-agent -> checkout-service 5
 support-agent -> payment-stub 4
 support-agent -> policy-agent 5
-support-agent -> unknown 29
+support-agent -> policy-agent 5
+support-agent -> stand-in-model 24
 support-agent -> payment-stub 7 (failed)
 
 Spans with an error status in the run whose refund failed every time:
@@ -247,11 +248,13 @@ support-agent  POST                        execute_tool issue_refund
 payment-stub   POST /payments/refund       POST
 ```
 
-Four edges leave the agent. `support-agent -> checkout-service` is the order lookup, five of them. `support-agent -> payment-stub` is the refund call: 4 that succeeded and 7 that failed, 11 in all, which is two attempts in each ordinary run and three in the failing one. `support-agent -> policy-agent` is the remote hand-off, one per run. `support-agent -> unknown` is 29 client calls with no server span on the other side, so the graph has nobody to name. 24 of them are the agent's model calls, 19 of its own and one per run from `triage-agent`, and the stand-in model does not trace.
+Four services sit at the far end of the agent's edges. `support-agent -> checkout-service` is the order lookup, five of them. `support-agent -> payment-stub` is the refund call: 4 that succeeded and 7 that failed, 11 in all, which is two attempts in each ordinary run and three in the failing one. `support-agent -> stand-in-model` is the agent's model calls, 24 of them: 19 of its own and one per run from `triage-agent`. The stand-in model does not trace, so no server span answers these calls, and the connector names the far end from the client span's `server.address`. It reads that attribute because `collector/gateway-config.yaml` adds it to `virtual_node_peer_attributes`. With the connector's default list, which stops at `db.system`, these 24 calls land on `unknown`, the name it gives a far end it cannot name.
 
-The other 5 are the hand-off itself. The agent records it as a client span, `invoke_agent policy-agent`, as OpenTelemetry's conventions for generative AI ask, and the HTTP client span under it carries the trace context to `policy-agent`. The server span there names the HTTP span as its parent, so the HTTP span is the half that pairs, and `invoke_agent policy-agent` is left with no server half. One hand-off counts twice: once on the right edge and once on `unknown`.
+`support-agent -> policy-agent` appears twice, 5 each. The first is the remote hand-off, one per run.
 
-`triage-agent` makes no edge. Its `invoke_agent triage-agent` span is internal, because it never leaves the process. Its model call shows up under `support-agent`, since the two agents share a process and a service name. `policy-agent` draws an edge of its own to `unknown` for its model calls; `python3 scripts/query.py edges policy-agent` prints it.
+The second is the hand-off span itself. The agent records it as a client span, `invoke_agent policy-agent`, as OpenTelemetry's conventions for generative AI ask, and the HTTP client span under it carries the trace context to `policy-agent`. The server span there names the HTTP span as its parent, so the HTTP span is the half that pairs, and `invoke_agent policy-agent` is left with no server half. Its `server.address` is `policy-agent`, so it lands on a virtual node of that name, in a series labelled `connection_type="virtual_node"`. One hand-off counts twice on the same pair, so count hand-offs from the series without that label.
+
+`triage-agent` makes no edge. Its `invoke_agent triage-agent` span is internal, because it never leaves the process. Its model call shows up under `support-agent`, since the two agents share a process and a service name. `policy-agent` draws an edge of its own to `stand-in-model` for its model calls; `python3 scripts/query.py edges policy-agent` prints it.
 
 No edge carries a tool name. A tool call, `execute_tool issue_refund`, is an internal span, so it is neither half of a call and the graph draws nothing for it. The same goes for the retrieval: the agent reads the policy text in its own process, so `retrieval refund-policy` is internal too and the five retrievals make no edge. The tool's name sits one level up: the HTTP call under it is the client half, and `payment-stub` is the server half.
 
