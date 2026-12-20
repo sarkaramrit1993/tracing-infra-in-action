@@ -18,10 +18,13 @@ data:
         check_interval: 1s
         limit_mib: 3500
         spike_limit_mib: 500
+      # One batch becomes one Kafka record, checked uncompressed against
+      # max_message_bytes. 1500 spans at up to 500 B each is 750 KB, which
+      # leaves room for record framing under the 1,000,000-byte limit.
       batch:
-        send_batch_size: 10000
+        send_batch_size: 1500
         timeout: 5s
-        send_batch_max_size: 15000
+        send_batch_max_size: 1500
       resource:
         attributes:
         - key: k8s.cluster.name
