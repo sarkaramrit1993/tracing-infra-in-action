@@ -35,10 +35,12 @@ spec:
         summary: "Collector memory above 85% of limit"
         description: "{{ $labels.pod }} memory above 85%"
     - alert: CollectorQueueBacklog
-      expr: otelcol_exporter_queue_size > 1000
+      expr: |
+        otelcol_exporter_queue_size
+          / otelcol_exporter_queue_capacity > 0.5
       for: 5m
       labels:
         severity: warning
       annotations:
         summary: "Collector export queue backing up"
-        description: "{{ $labels.pod }} has {{ $value }} spans queued"
+        description: "{{ $labels.pod }} export queue at {{ $value | humanizePercentage }} of capacity"
